@@ -116,19 +116,26 @@ class Handler(BaseHTTPRequestHandler):
             "/api/start": self.server.start,
             "/api/cancel": self.server.cancel,
         }
+        # Read the request even if it gets rejected. Otherwise the system may drop
+        # the connection before the reply arrives.
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            length = -1
+        if not 0 <= length <= MAX_BODY:
+            return self._send_json(400, {"error": "Bad request"})
+        body = self.rfile.read(length)
+
         token = self.headers.get("X-Token", "")
         if not secrets.compare_digest(token.encode(), self.server.token.encode()):
             return self._send_json(403, {"error": "Reopen the app to continue."})
         if self.path not in actions:
             return self._send_json(404, {"error": "Not found"})
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            if not 0 <= length <= MAX_BODY:
-                raise ValueError("bad length")
-            request = json.loads(self.rfile.read(length) or b"{}")
-            if not isinstance(request, dict):
-                raise ValueError("not an object")
+            request = json.loads(body or b"{}")
         except ValueError:
+            request = None
+        if not isinstance(request, dict):
             return self._send_json(400, {"error": "Bad request"})
         try:
             self._send_json(200, actions[self.path](request))
