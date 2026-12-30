@@ -4,6 +4,8 @@ version = "0.2.0"
 description = "Download YouTube videos as MP3s"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 # "default" brings yt-dlp's YouTube challenge solver, "deno" the JavaScript
 # runtime it needs. YouTube downloads are unreliable without both.
 dependencies = ["yt-dlp[default,deno]>=2026.12.12"]
