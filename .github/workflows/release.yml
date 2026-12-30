@@ -1,0 +1,96 @@
+name: Release
+
+# Push a tag such as v0.3.0 to publish a release. Start it by hand to only
+# build, and download the result from the run's page.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.13"
+  UV_PYTHON_PREFERENCE: only-managed
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            file: YT-MP3-DL.exe
+            asset: YT-MP3-DL-windows-x64.exe
+          # The oldest Ubuntu available, so it also runs on older systems
+          - os: ubuntu-22.04
+            file: YT-MP3-DL-linux-x86_64.AppImage
+            asset: YT-MP3-DL-linux-x86_64.AppImage
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: test "v$(uv version --short)" = "$GITHUB_REF_NAME"
+
+      - name: Install Qt's system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libegl1 libnss3 libasound2 libxkbfile1 \
+            libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-render-util0 libxcb-xkb1 libxcomposite1 \
+            libxdamage1 libxrandr2 libxtst6
+
+      - run: uv sync --locked --extra desktop --group release
+      - run: uv run --no-sync pytest
+      - run: uv run --no-sync python release/fetch_tools.py
+      - run: >
+          uv run --no-sync pyinstaller --noconfirm --distpath build/dist
+          --workpath build/work release/yt-mp3-dl.spec
+      - run: release/build_appimage.sh
+        if: runner.os == 'Linux'
+
+      - name: Test the build
+        timeout-minutes: 5
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            export APPIMAGE_EXTRACT_AND_RUN=1
+            run="xvfb-run -a"
+          fi
+          status=0
+          ${run:-} "build/dist/${{ matrix.file }}" --self-test self-test.txt || status=$?
+          cat self-test.txt
+          exit $status
+
+      - name: Collect the files to publish
+        run: |
+          mkdir publish
+          cp "build/dist/${{ matrix.file }}" "publish/${{ matrix.asset }}"
+          cp build/tools/THIRD_PARTY_LICENSES.txt \
+            "publish/THIRD_PARTY_LICENSES-$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]').txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: publish/
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: publish
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes publish/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

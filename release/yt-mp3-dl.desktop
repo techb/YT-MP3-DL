@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=YT MP3 DL
+Comment=Download YouTube videos as MP3s
+Exec=YT-MP3-DL
+Icon=yt-mp3-dl
+Categories=AudioVideo;Audio;
+Terminal=false
