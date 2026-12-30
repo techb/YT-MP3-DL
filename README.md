@@ -65,3 +65,8 @@ uv run pytest
 - `src/yt_mp3_dl/cli.py` is the command line interface
 - `uv lock --upgrade-package yt-dlp` updates yt-dlp for the project
 - `graph.py` is an unfinished prototype for cutting clips. Its libraries install with `uv sync --group clip`.
+
+## Licence
+[MIT](LICENSE). `SnaptoCursor.py` is adapted from a [matplotlib example](https://matplotlib.org/3.2.2/gallery/misc/cursor_demo_sgskip.html) and remains under the [matplotlib licence](https://matplotlib.org/stable/project/license.html).
+
+Only download what you have the right to: your own videos, freely licensed ones, or ones you have permission for. You are responsible for following copyright law and YouTube's terms where you live. This project is not affiliated with or endorsed by YouTube or Google.
