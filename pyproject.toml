@@ -1,0 +1,29 @@
+[project]
+name = "yt-mp3-dl"
+version = "0.2.0"
+description = "Download YouTube videos as MP3s"
+readme = "README.md"
+requires-python = ">=3.11"
+# "default" brings yt-dlp's YouTube challenge solver, "deno" the JavaScript
+# runtime it needs. YouTube downloads are unreliable without both.
+dependencies = ["yt-dlp[default,deno]>=2026.12.12"]
+
+[project.scripts]
+yt-to-mp3 = "yt_mp3_dl.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9"]
+# Only for the graph.py clip prototype
+clip = [
+    "audioop-lts; python_version >= '3.13'",
+    "matplotlib",
+    "numpy",
+    "pydub",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

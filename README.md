@@ -1,70 +1,67 @@
-# YouTube to MP3 GUI Tool
-[Windows exe found here](https://github.com/techb/YT-MP3-DL/blob/master/dist/yt-to-mp3.exe)
+# YouTube to MP3
 
-GUI tool to download a single or list of YouTube videos as MP3s. Simply copy and paste your desired YouTube videos url, separated by a new line. Select the destination folder and click convert. If there is an issue, usually cause by videos becoming unavailable in your country or the video being removed by the author, you will be givin a list of failed urls.
+Command line tool to download a single or list of YouTube videos as MP3s. Give it some links, or a text file full of them, and pick a folder. If there is an issue, usually caused by videos becoming unavailable in your country or being removed by the author, you get a list of the failed URLs and why they failed.
 
-I usually go down the YouTube music rabbit hole on occasion. When I do, I bookmark everything I like to a _new music_ folder and forget about it for 3 months. I wanted an easy way to grab the MP3's and knew about an simple Python lib called youtube_dl. So I hacked together a working script, googled the easiest GUI lib, and slapped some inputs and buttons on the screen. This is the result so far, enjoy!
+I usually go down the YouTube music rabbit hole on occasion. When I do, I bookmark everything I like to a _new music_ folder and forget about it for 3 months. I wanted an easy way to grab the MP3's, so I hacked together a working script. This is the result so far, enjoy!
 
-![App Screenshot](img/screenshot.png)
-
-
-## Version Info
-- Python :: 3.6
-- pipenv :: 2018.11.26
-- youtube_dl :: 2021.6.6
-- PySimpleGUI :: 4.45.0
+> The original desktop GUI has been retired. A new cross-platform one is planned.
 
 ## Requires
-- [FFmpeg](https://www.ffmpeg.org/)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), which also takes care of Python
+- [FFmpeg](https://www.ffmpeg.org/), with `ffmpeg` and `ffprobe` on your `PATH`
 
-## Libs Used
-- [PySimpleGUI](https://github.com/PySimpleGUI/PySimpleGUI)
-- [youtube_dl](https://github.com/ytdl-org/youtube-dl)
-- [pyinstaller](https://github.com/pyinstaller/pyinstaller)
+## Install
+```
+uv tool install git+https://github.com/techb/YT-MP3-DL
+```
+This gives you the `yt-to-mp3` command.
 
+## Use
+```
+# One or more videos, saved to the current folder.
+# Keep the quotes: links often contain & and ?
+yt-to-mp3 "https://www.youtube.com/watch?v=jNQXAC9IVRw"
 
-## Compile (Windows only)
-Build steps to create a .exe binary
+# A list of links, saved to ~/Music at 320 kbps
+yt-to-mp3 -f urls.txt -o ~/Music -q 320
 
-- Must `pip install youtube_dl PySimpleGUI` **OUTSIDE** of pipenv to compile to binary
-    - Needs to compile from root env, not in pipenv or other virtual envs
-    - Install and build youtube_dl and PySimpleGUI in a terminal not within pipenv if you wish to compile an exe
+# A list from another program
+cat urls.txt | yt-to-mp3 -f -
+```
 
-##### Build
-- `$ pip install pyinstaller`
-- `$ pyinstaller yt-to-mp3.py --onefile --noconsole`
-- exe is in `dist/<script-name>.exe`
-- you can delete `build/`, `/<name>.spec`, these are only used to compile
+| Option | |
+|---|---|
+| `-f`, `--file FILE` | Read links from a file, one per line or comma separated. `-` reads standard input. |
+| `-o`, `--output DIR` | Folder to save to, created if missing. Default: the current folder. |
+| `-q`, `--quality KBPS` | 96, 128, 160, 192, 256 or 320. Default: 192. |
+| `--playlist` | For a video link that is part of a playlist, download the whole playlist. |
+| `-v`, `--verbose` | Show everything yt-dlp is doing. |
 
-## Install and Run
-For Windows
-- [Download this](https://github.com/techb/YT-MP3-DL/blob/master/dist/yt-to-mp3.exe)
-- Run it
+- A video link that is part of a playlist downloads only that video, unless you add `--playlist`. A link to the playlist itself always downloads all of it.
+- Files are named after the video title. If an MP3 with that name is already in the folder, the video is skipped.
+- The exit code is 0 if everything worked, 1 if any link failed, and 2 if the command couldn't start.
 
-Run from source
-- `$ git clone git@github.com:techb/YT-MP3-DL.git`
-- `$ pipenv shell`
-- `$ pipenv install`
-- `$ python yt-to-mp3.py`
-
-
----
-
-
-## Example using bookmark folder
-- Right click the desired folder containing youtube urls
-- Paste into URL list
-    - Can also use a CSV if pasting from another source
-    commas will be removed before loading in the URLs
-- Remove non youtube url label
-- _[Browse]_ to desired folder to save your new MP3's
-- _[Convert]_ starts the conversion process
-- All done!
+### Example using a bookmark folder
+1. Right click the bookmark folder and copy it
+2. Paste into a text file, such as `urls.txt`. Lines that aren't links, like the folder name, are ignored.
+3. Run `yt-to-mp3 -f urls.txt -o ~/Music`
 
 ![Copy Bookmark Folder](img/copy-bookmark.png)
-![Remove Header Label in List](img/copy-bookmark2.png)
-![Correct list](img/copy-bookmark3.png)
-![Browse to folder](img/browse.png)
-![Convert](img/usage.png)
-![All finished](img/finished.png)
 
+## When downloads stop working
+YouTube changes often, and [yt-dlp](https://github.com/yt-dlp/yt-dlp), which does the downloading, is updated to keep up. Update it first:
+```
+uv tool upgrade yt-mp3-dl
+```
+
+## Development
+```
+git clone git@github.com:techb/YT-MP3-DL.git
+cd YT-MP3-DL
+uv run yt-to-mp3 --help
+uv run pytest
+```
+- `src/yt_mp3_dl/core.py` does the downloading and prints nothing, so any interface can use it
+- `src/yt_mp3_dl/cli.py` is the command line interface
+- `uv lock --upgrade-package yt-dlp` updates yt-dlp for the project
+- `graph.py` is an unfinished prototype for cutting clips. Its libraries install with `uv sync --group clip`.
