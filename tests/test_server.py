@@ -52,6 +52,15 @@ def test_api_needs_the_token(server, action):
     assert server.job is None
 
 
+@pytest.mark.parametrize(
+    "path, token, status", [("/api/start", "wrong", 403), ("/api/nope", None, 404)]
+)
+def test_rejection_arrives_after_a_large_request(server, path, token, status):
+    # Replying without reading the request makes the system drop the connection
+    data = {"text": "x" * 3_000_000}
+    assert request(server, path, data, token=token)[0] == status
+
+
 def test_only_listens_on_this_computer(server):
     assert server.server_address[0] == "127.0.0.1"
 

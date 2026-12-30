@@ -40,7 +40,7 @@ With this version `yt-to-mp3-gui` opens a window with a folder picker instead. A
 
 On Ubuntu and Debian the window needs a few system libraries:
 ```
-sudo apt install libnss3 libasound2t64 libxkbfile1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xkb1
+sudo apt install libnss3 libasound2t64 libxkbfile1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1
 ```
 
 ## Command line
