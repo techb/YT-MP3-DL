@@ -1,108 +1,89 @@
 # YouTube to MP3
 
-Download a single or list of YouTube videos as MP3s, from a desktop window, your browser or the command line. Paste in some links and pick a folder. If there is an issue, usually caused by videos becoming unavailable in your country or being removed by the author, you get a list of the failed URLs and why they failed.
+Paste in YouTube links, get MP3s. It's a free app for Windows and Linux, and it runs in the browser on a Mac.
 
-I usually go down the YouTube music rabbit hole on occasion. When I do, I bookmark everything I like to a _new music_ folder and forget about it for 3 months. I wanted an easy way to grab the MP3's, so I hacked together a working script. This is the result so far, enjoy!
+![The app, with two links pasted in and both songs saved](img/app.png)
 
-## Download
-Windows and Linux builds are on the [releases page](https://github.com/techb/YT-MP3-DL/releases). They include everything, so there is nothing else to install.
-- **Windows:** run `YT-MP3-DL-windows-x64.exe`. Windows may warn that the publisher is unknown, because the file isn't signed.
-- **Linux:** make `YT-MP3-DL-linux-x86_64.AppImage` executable, then run it.
-- **macOS:** there is no build yet. Install it as described below, which gives you the same interface in your browser.
+## Get it
 
-To use the command line, or run it on a Mac, install it with uv instead.
-
-## Requires
-- [uv](https://docs.astral.sh/uv/getting-started/installation/), which also takes care of Python
-- [FFmpeg](https://www.ffmpeg.org/), with `ffmpeg` and `ffprobe` on your `PATH`
-
-On a Mac with [Homebrew](https://brew.sh), `brew install uv ffmpeg` gets both.
-
-## Install
-```
-uv tool install git+https://github.com/techb/YT-MP3-DL
-```
-This gives you two commands: `yt-to-mp3-gui` for the graphical version and `yt-to-mp3` for the command line.
-
-## Graphical version
-```
-yt-to-mp3-gui
-```
-A page opens in your browser. Paste your links, choose where to save and press _Download_. Lines that aren't links are ignored, so you can copy a whole bookmark folder and paste it in.
-
-The page is served by your own computer and nobody else can reach it. Press Ctrl+C in the terminal to quit.
-
-### In its own window (Windows and Linux)
-```
-uv tool install "yt-mp3-dl[desktop] @ git+https://github.com/techb/YT-MP3-DL"
-```
-With this version `yt-to-mp3-gui` opens a window with a folder picker instead. Add `--browser` to use the browser anyway.
-
-On Ubuntu and Debian the window needs a few system libraries:
-```
-sudo apt install libnss3 libasound2t64 libxkbfile1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1
-```
-
-## Command line
-```
-# One or more videos, saved to the current folder.
-# Keep the quotes: links often contain & and ?
-yt-to-mp3 "https://www.youtube.com/watch?v=jNQXAC9IVRw"
-
-# A list of links, saved to ~/Music at 320 kbps
-yt-to-mp3 -f urls.txt -o ~/Music -q 320
-
-# A list from another program
-cat urls.txt | yt-to-mp3 -f -
-```
-
-| Option | |
+| Your computer | What to do |
 |---|---|
-| `-f`, `--file FILE` | Read links from a file, one per line or comma separated. `-` reads standard input. |
-| `-o`, `--output DIR` | Folder to save to, created if missing. Default: the current folder. |
-| `-q`, `--quality KBPS` | 96, 128, 160, 192, 256 or 320. Default: 192. |
-| `--playlist` | For a video link that is part of a playlist, download the whole playlist. |
-| `-v`, `--verbose` | Show everything yt-dlp is doing. |
+| **Windows** | [**Download for Windows**](https://github.com/techb/YT-MP3-DL/releases/latest/download/YT-MP3-DL-windows-x64.exe), then follow [these steps](#windows) |
+| **Linux** | [**Download for Linux**](https://github.com/techb/YT-MP3-DL/releases/latest/download/YT-MP3-DL-linux-x86_64.AppImage), then follow [these steps](#linux) |
+| **Mac** | No download yet, but [it takes a few commands](#mac) |
 
-- A video link that is part of a playlist downloads only that video, unless you add `--playlist`. A link to the playlist itself always downloads all of it.
-- Files are named after the video title. If an MP3 with that name is already in the folder, the video is skipped.
-- The exit code is 0 if everything worked, 1 if any link failed, and 2 if the command couldn't start.
+### Windows
+1. Open the file you downloaded, `YT-MP3-DL-windows-x64.exe`. There is nothing to install.
+2. The first time, Windows will probably say **"Windows protected your PC"**. That's because I haven't paid for a certificate to sign the app. Click **More info**, then **Run anyway**.
+3. The app takes a few seconds to open.
 
-### Example using a bookmark folder
-1. Right click the bookmark folder and copy it
-2. Paste into a text file, such as `urls.txt`. Lines that aren't links, like the folder name, are ignored.
-3. Run `yt-to-mp3 -f urls.txt -o ~/Music`
+Your browser may also warn you about the download. If so, choose to keep the file.
 
-![Copy Bookmark Folder](img/copy-bookmark.png)
+### Linux
+1. Right click the file you downloaded, `YT-MP3-DL-linux-x86_64.AppImage`, and open **Properties**. Allow it to run as a program. The wording depends on your system.
+2. Double click the file.
 
-## When downloads stop working
-YouTube changes often, and [yt-dlp](https://github.com/yt-dlp/yt-dlp), which does the downloading, is updated to keep up. If you installed with uv, update it first:
+Or in a terminal, from the folder it's in:
 ```
-uv tool upgrade yt-mp3-dl
+chmod +x YT-MP3-DL-linux-x86_64.AppImage
+./YT-MP3-DL-linux-x86_64.AppImage
 ```
-If you downloaded a build, get the latest one.
 
-## Development
-```
-git clone git@github.com:techb/YT-MP3-DL.git
-cd YT-MP3-DL
-uv run yt-to-mp3 --help
-uv run pytest
-```
-- `src/yt_mp3_dl/core.py` does the downloading and prints nothing, so any interface can use it
-- `src/yt_mp3_dl/cli.py` is the command line interface
-- `src/yt_mp3_dl/gui.py` starts the graphical one: `server.py` is a small local web server, `job.py` runs the downloads in the background, and the page itself is in `web/`
-- `uv lock --upgrade-package yt-dlp` updates yt-dlp for the project
-- `graph.py` is an unfinished prototype for cutting clips. Its libraries install with `uv sync --group clip`.
+### Mac
+On a Mac the app opens as a page in your browser. You only need to do steps 1 to 4 once.
 
-### Releasing
-1. `uv lock --upgrade-package yt-dlp`
-2. `uv version --bump minor`
-3. Commit, then tag it with the same version and push the tag, for example `git tag v0.3.0 && git push origin v0.3.0`
+1. Open the **Terminal** app. Press Cmd+Space, type `terminal` and press Enter.
+2. Install [Homebrew](https://brew.sh) if you don't have it: copy the command from its website, paste it into Terminal and press Enter. When it finishes, it may show a few commands under "Next steps". Run those too.
+3. Paste these in one line at a time, pressing Enter after each and waiting for it to finish:
+   ```
+   brew install uv ffmpeg
+   uv tool install git+https://github.com/techb/YT-MP3-DL
+   uv tool update-shell
+   ```
+4. Close Terminal and open it again.
+5. To start the app, type this and press Enter:
+   ```
+   yt-to-mp3-gui
+   ```
 
-GitHub Actions builds and tests the app on Windows and Linux, then publishes the release. To try a build without publishing, start the Release workflow by hand.
+Leave Terminal open while you use the app. To quit, click on Terminal and press Ctrl+C.
 
-## Licence
-[MIT](LICENSE). The downloadable builds also contain other software, listed with its licences in the `THIRD_PARTY_LICENSES` file next to them. `SnaptoCursor.py` is adapted from a [matplotlib example](https://matplotlib.org/3.2.2/gallery/misc/cursor_demo_sgskip.html) and remains under the [matplotlib licence](https://matplotlib.org/stable/project/license.html).
+## Use it
+1. **Paste your links** into the big box, one per line.
+2. **Choose where to save.** It starts on your Music folder. To change it, click **Browse…** to pick a folder. On a Mac, type the folder instead, such as `~/Music`.
+3. Click **Download**.
 
-Only download what you have the right to: your own videos, freely licensed ones, or ones you have permission for. You are responsible for following copyright law and YouTube's terms where you live. This project is not affiliated with or endorsed by YouTube or Google.
+Each song shows **Saved** when it's done. If one fails, it tells you why, and the rest carry on.
+
+**Quality:** 192 kbps is fine for most people. 320 makes bigger files.
+
+**Playlists:** normally you get only the video you linked to, even if the link came from a playlist. Tick **Download whole playlists** to get all of it. A link to the playlist's own page always downloads everything.
+
+### Tip: save up songs in a bookmark folder
+Bookmark songs as you find them, all in one folder. When you want the MP3s, right click the folder, choose **Copy**, and paste it into the app. It picks out the links by itself. This works in Firefox, shown here:
+
+![Right clicking a bookmark folder and choosing Copy](img/copy-bookmark.png)
+
+## If something goes wrong
+
+**It used to work, and now every download fails.** YouTube changes things often, and the app has to keep up.
+- **Windows and Linux:** download the latest version from the links above and use that instead.
+- **Mac:** run `uv tool upgrade yt-mp3-dl` in Terminal.
+
+**One video fails.** It has probably been removed, made private or blocked in your country. Check that it plays on YouTube.
+
+**It says "Already in folder".** There's already an MP3 with that name in the folder, so it was skipped.
+
+**Windows says it needs WebView2.** Install it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/), then open the app again.
+
+**Nothing happens on Linux.** Start it from a terminal as shown [above](#linux) to see the error. If it mentions FUSE, add `--appimage-extract-and-run` to the end of the command.
+
+**Still stuck?** [Open an issue](https://github.com/techb/YT-MP3-DL/issues) and say what you did and what the app showed.
+
+
+## More
+- [Using it from the command line](docs/command-line.md)
+- [Working on the code](docs/development.md)
+
+
+**Licence:** [MIT](LICENSE). The downloadable builds also contain other software, listed with its licences in the `THIRD_PARTY_LICENSES` file next to them. `SnaptoCursor.py` is adapted from a [matplotlib example](https://matplotlib.org/3.2.2/gallery/misc/cursor_demo_sgskip.html) and remains under the [matplotlib licence](https://matplotlib.org/stable/project/license.html).
