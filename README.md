@@ -1,10 +1,8 @@
 # YouTube to MP3
 
-Command line tool to download a single or list of YouTube videos as MP3s. Give it some links, or a text file full of them, and pick a folder. If there is an issue, usually caused by videos becoming unavailable in your country or being removed by the author, you get a list of the failed URLs and why they failed.
+Download a single or list of YouTube videos as MP3s, from a page in your browser or the command line. Paste in some links and pick a folder. If there is an issue, usually caused by videos becoming unavailable in your country or being removed by the author, you get a list of the failed URLs and why they failed.
 
 I usually go down the YouTube music rabbit hole on occasion. When I do, I bookmark everything I like to a _new music_ folder and forget about it for 3 months. I wanted an easy way to grab the MP3's, so I hacked together a working script. This is the result so far, enjoy!
-
-> The original desktop GUI has been retired. A new cross-platform one is planned.
 
 ## Requires
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which also takes care of Python
@@ -14,9 +12,17 @@ I usually go down the YouTube music rabbit hole on occasion. When I do, I bookma
 ```
 uv tool install git+https://github.com/techb/YT-MP3-DL
 ```
-This gives you the `yt-to-mp3` command.
+This gives you two commands: `yt-to-mp3-gui` for the graphical version and `yt-to-mp3` for the command line.
 
-## Use
+## Graphical version
+```
+yt-to-mp3-gui
+```
+A page opens in your browser. Paste your links, choose where to save and press _Download_. Lines that aren't links are ignored, so you can copy a whole bookmark folder and paste it in.
+
+The page is served by your own computer and nobody else can reach it. Press Ctrl+C in the terminal to quit.
+
+## Command line
 ```
 # One or more videos, saved to the current folder.
 # Keep the quotes: links often contain & and ?
@@ -63,6 +69,7 @@ uv run pytest
 ```
 - `src/yt_mp3_dl/core.py` does the downloading and prints nothing, so any interface can use it
 - `src/yt_mp3_dl/cli.py` is the command line interface
+- `src/yt_mp3_dl/gui.py` starts the graphical one: `server.py` is a small local web server, `job.py` runs the downloads in the background, and the page itself is in `web/`
 - `uv lock --upgrade-package yt-dlp` updates yt-dlp for the project
 - `graph.py` is an unfinished prototype for cutting clips. Its libraries install with `uv sync --group clip`.
 
