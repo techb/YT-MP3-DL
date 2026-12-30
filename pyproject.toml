@@ -8,6 +8,9 @@ requires-python = ">=3.11"
 # runtime it needs. YouTube downloads are unreliable without both.
 dependencies = ["yt-dlp[default,deno]>=2026.12.12"]
 
+[project.scripts]
+yt-to-mp3 = "yt_mp3_dl.cli:main"
+
 [dependency-groups]
 dev = ["pytest>=9"]
 # Only for the graph.py clip prototype
