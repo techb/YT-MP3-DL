@@ -12,6 +12,7 @@ dependencies = ["yt-dlp[default,deno]>=2026.12.12"]
 
 [project.scripts]
 yt-to-mp3 = "yt_mp3_dl.cli:main"
+yt-to-mp3-gui = "yt_mp3_dl.gui:main"
 
 [dependency-groups]
 dev = ["pytest>=9"]

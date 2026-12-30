@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-q",
         "--quality",
         type=int,
-        choices=(96, 128, 160, 192, 256, 320),
+        choices=core.QUALITIES,
         default=core.DEFAULT_QUALITY,
         help="MP3 bitrate in kbps (default: %(default)s)",
     )
