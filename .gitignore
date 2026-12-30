@@ -34,6 +34,7 @@ MANIFEST
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
+!release/yt-mp3-dl.spec
 
 # Installer logs
 pip-log.txt
@@ -143,5 +144,6 @@ cython_debug/
 # ignore build stuff for pyinstaller
 build/
 *.spec
+!release/yt-mp3-dl.spec
 *.wav
 *.mp3
