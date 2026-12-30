@@ -1,3 +1,4 @@
+import pytest
 from yt_dlp.utils import DownloadError
 
 from yt_mp3_dl import core
@@ -166,3 +167,21 @@ def test_only_existing_mp3s_is_a_success(monkeypatch, tmp_path):
 
     monkeypatch.setattr(core, "YoutubeDL", fake_ydl(behaviour))
     assert core.download([A], tmp_path)[0].ok
+
+
+def test_callback_can_cancel(monkeypatch, tmp_path):
+    seen = []
+
+    def behaviour(url, options):
+        seen.append(url)
+        options["progress_hooks"][0]({"status": "downloading"})
+        return 0
+
+    def on_event(event):
+        if event.kind == "progress":
+            raise core.Cancelled
+
+    monkeypatch.setattr(core, "YoutubeDL", fake_ydl(behaviour))
+    with pytest.raises(core.Cancelled):
+        core.download([A, B], tmp_path, on_event=on_event)
+    assert seen == [A]

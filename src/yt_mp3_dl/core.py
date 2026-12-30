@@ -10,9 +10,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from yt_dlp import YoutubeDL
-from yt_dlp.utils import YoutubeDLError
+from yt_dlp.utils import DownloadCancelled, YoutubeDLError
 
+QUALITIES = (96, 128, 160, 192, 256, 320)
 DEFAULT_QUALITY = 192
+
+# Raise this from an `on_event` callback to stop downloading
+Cancelled = DownloadCancelled
 
 # Full URLs, plus YouTube links pasted without the https://
 _URL_RE = re.compile(
@@ -89,7 +93,10 @@ def download(
     playlist: bool = False,
     on_event: Callable[[Event], None] = lambda event: None,
 ) -> list[Result]:
-    """Save each URL as an MP3 in out_dir. A failed URL doesn't stop the rest."""
+    """Save each URL as an MP3 in out_dir. A failed URL doesn't stop the rest.
+
+    Raises Cancelled if on_event does.
+    """
     results = []
     for url in urls:
         on_event(Event("start", url))
@@ -150,6 +157,8 @@ def _download_one(url, out_dir, quality, playlist, on_event) -> str | None:
     try:
         with YoutubeDL(options) as ydl:
             failed = ydl.download([url]) != 0
+    except Cancelled:
+        raise
     except (YoutubeDLError, OSError) as e:
         return "; ".join(logger.errors) or _clean(str(e))
     if failed:
