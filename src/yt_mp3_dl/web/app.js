@@ -142,6 +142,16 @@ $("cancel").addEventListener("click", async () => {
   }
 });
 
+// Only the desktop window has pywebview, and with it a folder picker
+window.addEventListener("pywebviewready", () => {
+  $("browse").hidden = false;
+});
+
+$("browse").addEventListener("click", async () => {
+  const folder = await window.pywebview.api.choose_folder($("folder").value);
+  if (folder) $("folder").value = folder;
+});
+
 async function init() {
   try {
     const config = await api("config");
