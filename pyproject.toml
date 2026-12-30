@@ -14,6 +14,12 @@ dependencies = ["yt-dlp[default,deno]>=2026.12.12"]
 yt-to-mp3 = "yt_mp3_dl.cli:main"
 yt-to-mp3-gui = "yt_mp3_dl.gui:main"
 
+[project.optional-dependencies]
+desktop = [
+    "pywebview>=6.2.1 ; sys_platform == 'win32'",
+    "pywebview[pyside6]>=6.2.1 ; sys_platform == 'linux'",
+]
+
 [dependency-groups]
 dev = ["pytest>=9"]
 # Only for the graph.py clip prototype
