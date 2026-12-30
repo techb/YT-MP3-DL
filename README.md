@@ -4,9 +4,19 @@ Download a single or list of YouTube videos as MP3s, from a desktop window, your
 
 I usually go down the YouTube music rabbit hole on occasion. When I do, I bookmark everything I like to a _new music_ folder and forget about it for 3 months. I wanted an easy way to grab the MP3's, so I hacked together a working script. This is the result so far, enjoy!
 
+## Download
+Windows and Linux builds are on the [releases page](https://github.com/techb/YT-MP3-DL/releases). They include everything, so there is nothing else to install.
+- **Windows:** run `YT-MP3-DL-windows-x64.exe`. Windows may warn that the publisher is unknown, because the file isn't signed.
+- **Linux:** make `YT-MP3-DL-linux-x86_64.AppImage` executable, then run it.
+- **macOS:** there is no build yet. Install it as described below, which gives you the same interface in your browser.
+
+To use the command line, or run it on a Mac, install it with uv instead.
+
 ## Requires
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which also takes care of Python
 - [FFmpeg](https://www.ffmpeg.org/), with `ffmpeg` and `ffprobe` on your `PATH`
+
+On a Mac with [Homebrew](https://brew.sh), `brew install uv ffmpeg` gets both.
 
 ## Install
 ```
@@ -66,10 +76,11 @@ cat urls.txt | yt-to-mp3 -f -
 ![Copy Bookmark Folder](img/copy-bookmark.png)
 
 ## When downloads stop working
-YouTube changes often, and [yt-dlp](https://github.com/yt-dlp/yt-dlp), which does the downloading, is updated to keep up. Update it first:
+YouTube changes often, and [yt-dlp](https://github.com/yt-dlp/yt-dlp), which does the downloading, is updated to keep up. If you installed with uv, update it first:
 ```
 uv tool upgrade yt-mp3-dl
 ```
+If you downloaded a build, get the latest one.
 
 ## Development
 ```
@@ -84,7 +95,14 @@ uv run pytest
 - `uv lock --upgrade-package yt-dlp` updates yt-dlp for the project
 - `graph.py` is an unfinished prototype for cutting clips. Its libraries install with `uv sync --group clip`.
 
+### Releasing
+1. `uv lock --upgrade-package yt-dlp`
+2. `uv version --bump minor`
+3. Commit, then tag it with the same version and push the tag, for example `git tag v0.3.0 && git push origin v0.3.0`
+
+GitHub Actions builds and tests the app on Windows and Linux, then publishes the release. To try a build without publishing, start the Release workflow by hand.
+
 ## Licence
-[MIT](LICENSE). `SnaptoCursor.py` is adapted from a [matplotlib example](https://matplotlib.org/3.2.2/gallery/misc/cursor_demo_sgskip.html) and remains under the [matplotlib licence](https://matplotlib.org/stable/project/license.html).
+[MIT](LICENSE). The downloadable builds also contain other software, listed with its licences in the `THIRD_PARTY_LICENSES` file next to them. `SnaptoCursor.py` is adapted from a [matplotlib example](https://matplotlib.org/3.2.2/gallery/misc/cursor_demo_sgskip.html) and remains under the [matplotlib licence](https://matplotlib.org/stable/project/license.html).
 
 Only download what you have the right to: your own videos, freely licensed ones, or ones you have permission for. You are responsible for following copyright law and YouTube's terms where you live. This project is not affiliated with or endorsed by YouTube or Google.
