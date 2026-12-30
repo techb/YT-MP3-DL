@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YT MP3 DL</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <form id="form">
+      <label for="text">YouTube links</label>
+      <textarea id="text" rows="8" spellcheck="false" autofocus
+        placeholder="Paste links here, one per line. A copied bookmark folder works too."></textarea>
+
+      <label for="folder">Save to</label>
+      <div class="row">
+        <input id="folder" type="text" spellcheck="false" autocomplete="off">
+        <button id="browse" type="button" hidden>Browse…</button>
+      </div>
+
+      <div class="row options">
+        <label>Quality <select id="quality"></select></label>
+        <label><input id="playlist" type="checkbox"> Download whole playlists</label>
+        <button id="cancel" type="button" hidden>Cancel</button>
+        <button id="start" type="submit" class="primary">Download</button>
+      </div>
+      <p id="message" role="alert" hidden></p>
+    </form>
+
+    <section id="results" aria-label="Downloads" hidden>
+      <p id="summary" role="status"></p>
+      <ul id="items"></ul>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
