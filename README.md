@@ -80,13 +80,10 @@ Bookmark songs as you find them, all in one folder. When you want the MP3s, righ
 
 **Still stuck?** [Open an issue](https://github.com/techb/YT-MP3-DL/issues) and say what you did and what the app showed.
 
-## Please only download what you're allowed to
-That means your own videos, freely licensed ones, or ones you have permission for. You are responsible for following copyright law and YouTube's terms where you live. This project is not affiliated with or endorsed by YouTube or Google.
 
 ## More
 - [Using it from the command line](docs/command-line.md)
 - [Working on the code](docs/development.md)
 
-**Why I made this:** I go down the YouTube music rabbit hole on occasion. When I do, I bookmark everything I like to a _new music_ folder and forget about it for 3 months. I wanted an easy way to grab the MP3s, so I hacked together a working script. This is the result so far, enjoy!
 
 **Licence:** [MIT](LICENSE). The downloadable builds also contain other software, listed with its licences in the `THIRD_PARTY_LICENSES` file next to them. `SnaptoCursor.py` is adapted from a [matplotlib example](https://matplotlib.org/3.2.2/gallery/misc/cursor_demo_sgskip.html) and remains under the [matplotlib licence](https://matplotlib.org/stable/project/license.html).
